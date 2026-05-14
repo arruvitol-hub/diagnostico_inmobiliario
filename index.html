@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Inmobiliario</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #f5f2eb;
+    --black: #0f0f0f;
+    --red: #c0392b;
+    --red-light: #e74c3c;
+    --gray: #8a8a8a;
+    --lgray: #d0cdc6;
+    --green: #27ae60;
+    --ink: #1a1a1a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 80px;
+  }
+
+  /* HEADER */
+  .journal-header {
+    width: 100%;
+    border-bottom: 3px double var(--black);
+    padding: 18px 40px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    background: var(--cream);
+  }
+  .journal-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+  .journal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--black);
+  }
+  .journal-issue {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+    text-align: right;
+  }
+
+  /* MAIN CONTAINER */
+  .container {
+    width: 100%;
+    max-width: 680px;
+    padding: 0 24px;
+  }
+
+  /* CASE HEADER */
+  .case-tag {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 500;
+    margin-top: 48px;
+    margin-bottom: 12px;
+  }
+  .case-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--black);
+    margin-bottom: 8px;
+  }
+  .case-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--gray);
+    margin-bottom: 32px;
+  }
+  .divider {
+    height: 1px;
+    background: var(--black);
+    margin-bottom: 32px;
+  }
+  .divider-thin {
+    height: 1px;
+    background: var(--lgray);
+    margin: 28px 0;
+  }
+
+  /* INTRO TEXT */
+  .intro {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .intro strong {
+    font-weight: 500;
+  }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    display: flex;
+    gap: 4px;
+    margin: 36px 0 8px;
+  }
+  .progress-seg {
+    height: 3px;
+    flex: 1;
+    background: var(--lgray);
+    transition: background 0.4s ease;
+  }
+  .progress-seg.done { background: var(--black); }
+  .progress-seg.active { background: var(--red); }
+  .progress-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    color: var(--gray);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    display: none;
+    animation: slideIn 0.4s ease;
+  }
+  .question-card.active { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .q-section {
+    font-size: 0.58rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.3rem, 4vw, 1.7rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--black);
+    margin-bottom: 8px;
+  }
+  .q-context {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--gray);
+    font-style: italic;
+    margin-bottom: 28px;
+  }
+
+  /* CASE DATA BOX */
+  .case-data {
+    border: 1px solid var(--lgray);
+    border-left: 3px solid var(--black);
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    background: rgba(255,255,255,0.5);
+  }
+  .case-data-title {
+    font-size: 0.58rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 10px;
+  }
+  .case-data-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--lgray);
+  }
+  .case-data-row:last-child { border-bottom: none; }
+  .case-data-label { color: var(--gray); }
+  .case-data-val { font-weight: 500; color: var(--ink); }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+  .option {
+    border: 1px solid var(--lgray);
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: all 0.2s ease;
+    background: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .option::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0;
+    background: var(--black);
+    transition: width 0.2s ease;
+  }
+  .option:hover { border-color: var(--black); }
+  .option:hover::before { width: 3px; }
+  .option.selected { border-color: var(--black); background: var(--black); }
+  .option.selected .opt-letter { color: var(--cream); border-color: var(--cream); }
+  .option.selected .opt-text { color: var(--cream); }
+  .option.correct { border-color: var(--green); background: #f0fff4; }
+  .option.wrong { border-color: var(--red); background: #fff5f5; }
+  .option.highlight { border-color: var(--green); }
+
+  .opt-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gray);
+    border: 1px solid var(--lgray);
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .opt-text {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink);
+    padding-top: 3px;
+    transition: color 0.2s;
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    display: none;
+    border-left: 3px solid var(--black);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    animation: fadeIn 0.4s ease;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb { border-color: var(--green); background: #f0fff4; }
+  .feedback.wrong-fb { border-color: var(--red); background: #fff5f5; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .fb-verdict {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .correct-fb .fb-verdict { color: var(--green); }
+  .wrong-fb .fb-verdict { color: var(--red); }
+  .fb-explanation {
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: var(--gray);
+  }
+  .fb-explanation strong { color: var(--ink); font-weight: 500; }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    cursor: pointer;
+    border: none;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--black);
+    color: var(--cream);
+  }
+  .btn-primary:hover { background: var(--ink); opacity: 0.85; }
+  .btn-primary:disabled { opacity: 0.3; cursor: default; }
+  .btn-row { display: flex; justify-content: flex-end; }
+
+  /* RESULTS */
+  .results {
+    display: none;
+    animation: slideIn 0.5s ease;
+  }
+  .results.show { display: block; }
+
+  .result-score-area {
+    text-align: center;
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--lgray);
+    margin-bottom: 32px;
+  }
+  .result-score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 7rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--black);
+  }
+  .result-score-den {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--gray);
+  }
+  .result-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-top: 8px;
+  }
+
+  .diagnosis-box {
+    border: 2px solid var(--black);
+    padding: 28px 24px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .diagnosis-tag {
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: var(--cream);
+    padding: 0 8px;
+    font-size: 0.58rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 500;
+  }
+  .diagnosis-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--black);
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .diagnosis-desc {
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: var(--gray);
+  }
+  .diagnosis-desc strong { color: var(--ink); font-weight: 500; }
+
+  .prescription {
+    margin-top: 28px;
+  }
+  .rx-title {
+    font-size: 0.58rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 14px;
+  }
+  .rx-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--lgray);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .rx-mark { color: var(--red); font-weight: 700; flex-shrink: 0; }
+
+  .cta-box {
+    background: var(--black);
+    color: var(--cream);
+    padding: 32px 28px;
+    margin-top: 36px;
+    text-align: center;
+  }
+  .cta-box-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .cta-box-sub {
+    font-size: 0.82rem;
+    color: #aaa;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .cta-btn {
+    display: inline-block;
+    border: 1px solid var(--cream);
+    color: var(--cream);
+    padding: 10px 28px;
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    margin: 4px;
+  }
+  .cta-btn:hover { background: var(--cream); color: var(--black); }
+  .cta-btn.primary-cta { background: var(--red); border-color: var(--red); }
+  .cta-btn.primary-cta:hover { background: var(--red-light); border-color: var(--red-light); }
+
+  .restart-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.72rem;
+    color: var(--gray);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .restart-link:hover { color: var(--black); }
+</style>
+</head>
+<body>
+
+<header class="journal-header">
+  <div>
+    <div class="journal-name">Revista de</div>
+    <div class="journal-title">Diagnóstico Inmobiliario</div>
+  </div>
+  <div class="journal-issue">
+    Caso Clínico Interactivo<br>
+    Edición: Comprador en Riesgo
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- INTRO -->
+  <div id="intro-section">
+    <div class="case-tag">Caso clínico · Nivel intermedio</div>
+    <h1 class="case-title">¿Sabés realmente lo que estás comprando?</h1>
+    <p class="case-subtitle">Un test diagnóstico para inversores</p>
+    <div class="divider"></div>
+    <p class="intro">
+      Se presentan a continuación <strong>5 casos clínicos inmobiliarios.</strong> 
+      En cada uno, deberá analizar los datos del paciente (la propiedad) y 
+      seleccionar el diagnóstico correcto o la conducta más adecuada.
+    </p>
+    <p class="intro" style="margin-top:12px">
+      Al finalizar recibirá su <strong>diagnóstico de inversor</strong> con 
+      indicaciones específicas según su nivel de riesgo.
+    </p>
+    <div class="divider-thin"></div>
+    <p style="font-size:0.78rem; color:var(--gray); font-style:italic; margin-bottom:32px">
+      Duración estimada: 4 minutos. No hay respuestas correctas únicas — 
+      hay respuestas que el mercado premia y respuestas que el mercado castiga.
+    </p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="startQuiz()">Iniciar diagnóstico →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-section" style="display:none">
+    <div class="progress-bar-wrap" id="progress-bar"></div>
+    <div class="progress-label" id="progress-label">Pregunta 1 de 5</div>
+
+    <!-- Q1 -->
+    <div class="question-card active" id="q1">
+      <div class="q-section">Caso 01 · Orientación</div>
+      <div class="q-text">El agente describe el depto como "íntimo y acogedor". ¿Cuál es el diagnóstico más probable?</div>
+      <div class="q-context">Depto de 2 ambientes, piso 1, contrafrente. Precio: 15% por debajo del mercado. Fotos tomadas con todas las luces encendidas a las 11am.</div>
+      <div class="case-data">
+        <div class="case-data-title">Datos del paciente</div>
+        <div class="case-data-row"><span class="case-data-label">Orientación declarada</span><span class="case-data-val">No informada</span></div>
+        <div class="case-data-row"><span class="case-data-label">Piso</span><span class="case-data-val">1° contrafrente</span></div>
+        <div class="case-data-row"><span class="case-data-label">Precio vs. mercado</span><span class="case-data-val">−15%</span></div>
+        <div class="case-data-row"><span class="case-data-label">Descripción del agente</span><span class="case-data-val">"Íntimo y acogedor"</span></div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this, 1, false)">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">El precio bajo refleja que el mercado ya descontó alguna característica desfavorable del inmueble</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 1, true)">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">Orientación sur severa o contrafrente pronunciado. "Íntimo" es el eufemismo clínico para "sin luz natural"</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 1, false)">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">Es una oportunidad — el precio bajo compensa cualquier déficit de orientación</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 1, false)">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">Necesito más datos antes de cualquier diagnóstico</div>
+        </div>
+      </div>
+      <div class="feedback" id="fb1">
+        <div class="fb-verdict"></div>
+        <div class="fb-explanation"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="next1" onclick="nextQuestion(2)" disabled>Siguiente caso →</button>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-card" id="q2">
+      <div class="q-section">Caso 02 · Expensas</div>
+      <div class="q-text">Depto con expensas de $400.000/mes en un edificio de 20 unidades. ¿Cuál es la conducta correcta?</div>
+      <div class="q-context">2 ambientes, Palermo, piso 6 con vista. Amenities: piscina, gimnasio, SUM, seguridad 24hs. Precio: USD 165.000.</div>
+      <div class="case-data">
+        <div class="case-data-title">Datos del paciente</div>
+        <div class="case-data-row"><span class="case-data-label">Expensas</span><span class="case-data-val">$400.000 / mes</span></div>
+        <div class="case-data-row"><span class="case-data-label">Amenities</span><span class="case-data-val">Piscina · gimnasio · SUM · seguridad</span></div>
+        <div class="case-data-row"><span class="case-data-label">Unidades en el edificio</span><span class="case-data-val">20</span></div>
+        <div class="case-data-row"><span class="case-data-label">Deuda de expensas</span><span class="case-data-val">No informada</span></div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this, 2, false)">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">Las expensas altas son normales en edificios con amenities — se compensan con el valor del inmueble</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 2, false)">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">Negociar una rebaja del precio para compensar el costo mensual de las expensas</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 2, true)">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">Solicitar el estado de deuda de expensas del edificio y el acta de la última asamblea antes de avanzar</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 2, false)">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">Descartar directamente — las expensas altas destruyen la rentabilidad de alquiler</div>
+        </div>
+      </div>
+      <div class="feedback" id="fb2">
+        <div class="fb-verdict"></div>
+        <div class="fb-explanation"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="next2" onclick="nextQuestion(3)" disabled>Siguiente caso →</button>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-card" id="q3">
+      <div class="q-section">Caso 03 · Flipping</div>
+      <div class="q-text">PH a reciclar en Chacarita. USD 75.000. Reforma estimada: USD 40.000. Valor post-reforma en la zona: USD 140.000. ¿El diagnóstico es?</div>
+      <div class="q-context">Planta baja, centro de manzana, patio propio. Orientación norte. Estado: deterioro total. El vendedor necesita vender rápido.</div>
+      <div class="case-data">
+        <div class="case-data-title">Datos del paciente</div>
+        <div class="case-data-row"><span class="case-data-label">Precio de compra</span><span class="case-data-val">USD 75.000</span></div>
+        <div class="case-data-row"><span class="case-data-label">Costo de reforma</span><span class="case-data-val">USD 40.000 (estimado)</span></div>
+        <div class="case-data-row"><span class="case-data-label">Valor post-reforma</span><span class="case-data-val">USD 140.000</span></div>
+        <div class="case-data-row"><span class="case-data-label">Spread bruto</span><span class="case-data-val">USD 25.000</span></div>
+        <div class="case-data-row"><span class="case-data-label">Orientación</span><span class="case-data-val">Norte ✓</span></div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this, 3, false)">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">Operación rentable — comprar inmediatamente antes de que otro lo vea</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 3, true)">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">El spread parece atractivo pero el costo de reforma estimado necesita verificación con presupuestos reales antes de comprometerse</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 3, false)">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">El spread de USD 25.000 es insuficiente — necesitaría ser el doble para justificar el riesgo</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 3, false)">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">La urgencia del vendedor es una señal de alerta — algo debe estar mal con la propiedad</div>
+        </div>
+      </div>
+      <div class="feedback" id="fb3">
+        <div class="fb-verdict"></div>
+        <div class="fb-explanation"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="next3" onclick="nextQuestion(4)" disabled>Siguiente caso →</button>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-card" id="q4">
+      <div class="q-section">Caso 04 · Zona</div>
+      <div class="q-text">Dos deptos similares. Uno en Flores a USD 95.000, otro en Palermo a USD 160.000. Para renta, ¿cuál tiene mejor diagnóstico?</div>
+      <div class="q-context">Ambos: 2 ambientes, 50m², 4° piso, orientación norte, a estrenar. El de Flores renta USD 550/mes. El de Palermo renta USD 800/mes.</div>
+      <div class="case-data">
+        <div class="case-data-title">Comparativa clínica</div>
+        <div class="case-data-row"><span class="case-data-label">Flores · precio</span><span class="case-data-val">USD 95.000</span></div>
+        <div class="case-data-row"><span class="case-data-label">Flores · renta mensual</span><span class="case-data-val">USD 550 → 6,9% anual</span></div>
+        <div class="case-data-row"><span class="case-data-label">Palermo · precio</span><span class="case-data-val">USD 160.000</span></div>
+        <div class="case-data-row"><span class="case-data-label">Palermo · renta mensual</span><span class="case-data-val">USD 800 → 6,0% anual</span></div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this, 4, false)">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">Palermo — mayor valor de reventa a futuro y mayor demanda de alquileres</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 4, true)">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">Flores — mayor rentabilidad porcentual (6,9% vs 6,0%) y menor capital inmovilizado</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 4, false)">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">Son equivalentes — la diferencia de rentabilidad es despreciable</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 4, false)">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">Depende de si el objetivo es renta o plusvalía — sin esa información no hay diagnóstico posible</div>
+        </div>
+      </div>
+      <div class="feedback" id="fb4">
+        <div class="fb-verdict"></div>
+        <div class="fb-explanation"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="next4" onclick="nextQuestion(5)" disabled>Siguiente caso →</button>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question-card" id="q5">
+      <div class="q-section">Caso 05 · Decisión final</div>
+      <div class="q-text">El vendedor acepta bajar USD 10.000 si cerrás esta semana. Todavía no hiciste una visita presencial. ¿La conducta correcta es?</div>
+      <div class="q-context">Depto en CABA, visto solo por fotos y video. Precio original: USD 130.000. Oferta por tiempo limitado: USD 120.000. El agente dice que hay otro interesado.</div>
+      <div class="case-data">
+        <div class="case-data-title">Datos del paciente</div>
+        <div class="case-data-row"><span class="case-data-label">Visita presencial</span><span class="case-data-val">No realizada</span></div>
+        <div class="case-data-row"><span class="case-data-label">Descuento ofrecido</span><span class="case-data-val">USD 10.000 (7,7%)</span></div>
+        <div class="case-data-row"><span class="case-data-label">Presión temporal</span><span class="case-data-val">Alta — "otro interesado"</span></div>
+        <div class="case-data-row"><span class="case-data-label">Documentación revisada</span><span class="case-data-val">No</span></div>
+      </div>
+      <div class="options">
+        <div class="option" onclick="selectOption(this, 5, false)">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">Aceptar — USD 10.000 de descuento cubre cualquier sorpresa que pueda aparecer después</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 5, false)">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">Pedir una semana más de plazo y negociar un descuento mayor</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 5, true)">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">Visita presencial primero, siempre. La urgencia artificial es una técnica de venta, no una emergencia médica</div>
+        </div>
+        <div class="option" onclick="selectOption(this, 5, false)">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">Si hay otro interesado, el precio es justo — el descuento no tiene sentido</div>
+        </div>
+      </div>
+      <div class="feedback" id="fb5">
+        <div class="fb-verdict"></div>
+        <div class="fb-explanation"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="next5" onclick="showResults()" disabled>Ver diagnóstico final →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results-section">
+    <div class="case-tag">Diagnóstico final · Resultado del test</div>
+    <div class="divider"></div>
+
+    <div class="result-score-area">
+      <div class="result-score-num" id="score-num">0</div>
+      <div class="result-score-den">/ 5 correctas</div>
+      <div class="result-label">Índice de agudeza diagnóstica</div>
+    </div>
+
+    <div class="diagnosis-box" id="diagnosis-box">
+      <div class="diagnosis-tag">Diagnóstico</div>
+      <div class="diagnosis-title" id="diag-title"></div>
+      <div class="diagnosis-desc" id="diag-desc"></div>
+    </div>
+
+    <div class="prescription">
+      <div class="rx-title">Rx — Prescripción</div>
+      <div id="rx-items"></div>
+    </div>
+
+    <div class="cta-box">
+      <div class="cta-box-title">Segunda opinión gratuita</div>
+      <div class="cta-box-sub">Antes de comprar, invertir o desechar una propiedad,<br>consultá con quien sabe leer el mercado.</div>
+      <button class="cta-btn primary-cta">→ Escribime por DM</button>
+      <button class="cta-btn" onclick="restartQuiz()">Repetir el test</button>
+    </div>
+
+    <div class="restart-link" onclick="restartQuiz()">Volver al inicio</div>
+  </div>
+
+</div>
+
+<script>
+let score = 0;
+let answered = {};
+
+const feedbacks = {
+  1: {
+    correct: {
+      verdict: "✓ Diagnóstico correcto.",
+      text: "\"Íntimo y acogedor\" es el eufemismo más usado en el mercado para describir orientación sur o contrafrente severo. <strong>El precio 15% por debajo del mercado ya confirma el diagnóstico</strong> — el mercado siempre descuenta lo que el agente no declara. La ausencia de orientación en el aviso es en sí misma un síntoma."
+    },
+    wrong: {
+      b: { verdict: "✗ Diagnóstico incompleto.", text: "La respuesta B es la más completa clínicamente. La D no es incorrecta — siempre se necesitan más datos — pero el conjunto de señales ya permite un diagnóstico presuntivo. <strong>\"Íntimo\", precio bajo y fotos con luz artificial son una tríada diagnóstica clásica</strong> de orientación desfavorable." },
+      default: { verdict: "✗ Diagnóstico incorrecto.", text: "El precio bajo no compensa la orientación — <strong>la orientación no se opera</strong>. Vivirás con esa oscuridad todos los días y el mercado lo sabrá cuando quieras vender. La respuesta correcta era B: el conjunto de señales apunta a orientación sur o contrafrente severo." }
+    }
+  },
+  2: {
+    correct: {
+      verdict: "✓ Conducta correcta.",
+      text: "Antes de evaluar si las expensas son altas o bajas, <strong>necesitás saber si el edificio tiene deuda</strong>. Un edificio con USD 400.000 de expensas mensuales y deuda acumulada puede tener una emergencia extraordinaria pendiente que se cobra a los propietarios. El acta de asamblea revela el estado real del consorcio."
+    },
+    wrong: {
+      default: { verdict: "✗ Conducta inadecuada.", text: "La conducta correcta siempre es verificar el estado de deuda del consorcio antes de cualquier decisión. <strong>Las expensas altas pueden estar financiando obra, o pueden estar ocultando un edificio en crisis financiera</strong>. Sin el estado de deuda y el acta de asamblea, cualquier otra decisión es ciega." }
+    }
+  },
+  3: {
+    correct: {
+      verdict: "✓ Diagnóstico correcto.",
+      text: "El spread parece atractivo en papel, pero <strong>el costo de reforma estimado es la variable más volátil del flipping</strong>. Sin presupuestos reales de al menos 2 o 3 contratistas, el número puede duplicarse. La urgencia del vendedor es neutral — puede ser necesidad real o estrategia. La orientación norte es positiva. El activo tiene potencial, pero necesita verificación."
+    },
+    wrong: {
+      a: { verdict: "✗ Conducta de alto riesgo.", text: "Comprar sin verificar el costo de reforma es el error más frecuente en flipping. <strong>El spread de USD 25.000 puede desaparecer completamente si la obra cuesta USD 15.000 más de lo estimado</strong> — lo cual es habitual. La respuesta correcta era B." },
+      default: { verdict: "✗ Diagnóstico incorrecto.", text: "El spread de USD 25.000 no es insuficiente per se — depende de la verificación del costo real de obra. La urgencia del vendedor no es señal de alerta obligatoria. <strong>La conducta correcta es B: verificar presupuestos reales antes de comprometerse</strong>." }
+    }
+  },
+  4: {
+    correct: {
+      verdict: "✓ Diagnóstico correcto.",
+      text: "Para el objetivo de renta, <strong>la rentabilidad porcentual manda sobre el valor absoluto</strong>. Flores renta 6,9% anual vs 6,0% de Palermo, con USD 65.000 menos de capital inmovilizado. Ese capital libre puede usarse para una segunda inversión. <strong>El inversor de renta busca rendimiento sobre el capital puesto, no prestigio de zona</strong>."
+    },
+    wrong: {
+      d: { verdict: "Parcialmente correcto, pero incompleto.", text: "Tenés razón en que el objetivo importa — pero en este caso el enunciado especifica renta como objetivo. Con ese parámetro, <strong>Flores tiene mejor diagnóstico: mayor rentabilidad porcentual y menor capital inmovilizado</strong>. La D sería la respuesta correcta si el objetivo no estuviera especificado." },
+      default: { verdict: "✗ Diagnóstico incorrecto.", text: "Para renta pura, <strong>la zona no es el único criterio — el rendimiento sobre el capital invertido es el que importa</strong>. Flores ofrece 6,9% anual vs 6,0% de Palermo. Esa diferencia de casi 1 punto porcentual, compuesta en el tiempo, es significativa. La respuesta correcta era B." }
+    }
+  },
+  5: {
+    correct: {
+      verdict: "✓ Conducta correcta.",
+      text: "La urgencia artificial es la herramienta de venta más antigua del mercado. <strong>\"Hay otro interesado\" se dice en el 80% de las operaciones, esté o no esté</strong>. Ningún descuento compensa comprar a ciegas. La visita presencial revela lo que ninguna foto muestra: olores, humedad, ruidos, vecindario, luz real. Siempre primero."
+    },
+    wrong: {
+      default: { verdict: "✗ Conducta de riesgo.", text: "La respuesta correcta es C. <strong>Nunca se firma ni se compromete capital sin visita presencial</strong>. El descuento de USD 10.000 puede parecer tentador, pero es exactamente lo que el vendedor quiere que pienses. La urgencia no es tuya — es una técnica. Tomá el tiempo necesario para ver la propiedad con tus propios ojos." }
+    }
+  }
+};
+
+const diagnoses = [
+  {
+    range: [5, 5],
+    title: "Inversor con criterio clínico.",
+    desc: "Su capacidad diagnóstica está afinada. Identifica señales débiles antes de que se vuelvan costosas, aplica metodología antes que emoción y entiende que el mercado premia la paciencia y la información. <strong>Está listo para operar.</strong>",
+    rx: [
+      "Mantener el hábito de verificar siempre con datos, no con entusiasmo",
+      "Considerar el flipping como vehículo de alta rentabilidad",
+      "Una segunda opinión profesional puede identificar lo que el ojo entrenado todavía pasa por alto",
+    ]
+  },
+  {
+    range: [3, 4],
+    title: "En observación. Riesgo controlado.",
+    desc: "Su instinto es correcto en la mayoría de los casos, pero hay puntos ciegos que el mercado eventualmente va a encontrar. <strong>Opera con criterio, pero todavía hay variables que subestima</strong> — particularmente en costos ocultos y presión de venta.",
+    rx: [
+      "Profundizar en análisis de rentabilidad antes de cada decisión",
+      "Incorporar verificación documental como paso no negociable",
+      "Consultar con un asesor especializado antes de la próxima operación",
+    ]
+  },
+  {
+    range: [0, 2],
+    title: "Alto riesgo. Requiere asesoramiento urgente.",
+    desc: "Las respuestas indican que la emoción y la urgencia están por encima del análisis. <strong>En el mercado actual, eso se paga.</strong> No es falta de inteligencia — es falta de método. El método se adquiere.",
+    rx: [
+      "No avanzar en ninguna operación sin asesoramiento profesional",
+      "Entender que el precio bajo siempre tiene una razón",
+      "La visita presencial y la documentación son pasos previos, no opcionales",
+    ]
+  }
+];
+
+function startQuiz() {
+  document.getElementById('intro-section').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  buildProgress();
+}
+
+function buildProgress() {
+  const bar = document.getElementById('progress-bar');
+  bar.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'progress-seg' + (i === 1 ? ' active' : '');
+    seg.id = `pseg${i}`;
+    bar.appendChild(seg);
+  }
+}
+
+function updateProgress(current) {
+  for (let i = 1; i <= 5; i++) {
+    const seg = document.getElementById(`pseg${i}`);
+    if (i < current) seg.className = 'progress-seg done';
+    else if (i === current) seg.className = 'progress-seg active';
+    else seg.className = 'progress-seg';
+  }
+  document.getElementById('progress-label').textContent = `Pregunta ${current} de 5`;
+}
+
+function selectOption(el, qNum, isCorrect) {
+  if (answered[qNum]) return;
+  answered[qNum] = true;
+
+  const opts = el.closest('.options').querySelectorAll('.option');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  el.classList.add('selected');
+
+  const fb = document.getElementById(`fb${qNum}`);
+  const fbData = feedbacks[qNum];
+
+  if (isCorrect) {
+    score++;
+    el.classList.remove('selected');
+    el.classList.add('correct');
+    fb.className = 'feedback show correct-fb';
+    fb.querySelector('.fb-verdict').textContent = fbData.correct.verdict;
+    fb.querySelector('.fb-explanation').innerHTML = fbData.correct.text;
+  } else {
+    el.classList.remove('selected');
+    el.classList.add('wrong');
+    // Highlight correct
+    opts.forEach(o => {
+      if (o.querySelector('.opt-text').textContent === getCorrectText(qNum)) {
+        o.classList.add('highlight');
+      }
+    });
+    const wrongKey = el.querySelector('.opt-letter').textContent.toLowerCase();
+    const wrongFb = fbData.wrong[wrongKey] || fbData.wrong.default;
+    fb.className = 'feedback show wrong-fb';
+    fb.querySelector('.fb-verdict').textContent = wrongFb.verdict;
+    fb.querySelector('.fb-explanation').innerHTML = wrongFb.text;
+  }
+
+  document.getElementById(`next${qNum}`).disabled = false;
+}
+
+function getCorrectText(qNum) {
+  const opts = document.querySelectorAll(`#q${qNum} .option`);
+  // Find by onclick containing true
+  let correct = '';
+  opts.forEach(o => {
+    if (o.getAttribute('onclick').includes(', true)')) {
+      correct = o.querySelector('.opt-text').textContent;
+    }
+  });
+  return correct;
+}
+
+function nextQuestion(num) {
+  document.getElementById(`q${num-1}`).classList.remove('active');
+  document.getElementById(`q${num}`).classList.add('active');
+  updateProgress(num);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showResults() {
+  document.getElementById('quiz-section').style.display = 'none';
+  const results = document.getElementById('results-section');
+  results.classList.add('show');
+
+  document.getElementById('score-num').textContent = score;
+
+  const diag = diagnoses.find(d => score >= d.range[0] && score <= d.range[1]);
+  document.getElementById('diag-title').textContent = diag.title;
+  document.getElementById('diag-desc').innerHTML = diag.desc;
+
+  const rxEl = document.getElementById('rx-items');
+  rxEl.innerHTML = diag.rx.map(r => `
+    <div class="rx-item">
+      <span class="rx-mark">Rx</span>
+      <span>${r}</span>
+    </div>
+  `).join('');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restartQuiz() {
+  score = 0;
+  answered = {};
+  document.getElementById('results-section').classList.remove('show');
+  document.getElementById('quiz-section').style.display = 'none';
+  document.getElementById('intro-section').style.display = 'block';
+
+  // Reset all questions
+  document.querySelectorAll('.question-card').forEach((q, i) => {
+    q.classList.remove('active');
+    if (i === 0) q.classList.add('active');
+    q.querySelectorAll('.option').forEach(o => {
+      o.className = 'option';
+      o.style.pointerEvents = '';
+    });
+    q.querySelectorAll('.feedback').forEach(f => f.className = 'feedback');
+    q.querySelectorAll('.btn').forEach(b => b.disabled = true);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
